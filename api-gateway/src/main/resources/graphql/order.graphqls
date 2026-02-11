@@ -1,0 +1,70 @@
+input OrderCheckoutRequest {
+  shippingAddress: String!
+  shippingPhone: String!
+  transactionId: String
+  paymentMethod: String!
+}
+
+enum OrderStatus {
+  UNKNOWN
+  PENDING
+  CONFIRMED
+  SHIPPING
+  COMPLETED
+  CANCELLED
+  RETURNED
+  RETURN_REQUESTED
+  INVENTORY_RESERVED
+  PAYMENT_PENDING
+  PAID
+  CREATED
+  STOCK_RESERVED
+  FAILED
+  SHIPPED
+  DELIVERED
+}
+
+type CheckoutResponse {
+  success: Boolean!
+  orderId: ID
+  message: String
+}
+
+type OrderItem {
+  id: ID
+  productId: Int!
+  productName: String!
+  imageUrl: String
+  quantity: Int!
+  unitPrice: DecimalValue!
+}
+
+type Order {
+  id: ID
+  orderStatus: OrderStatus
+  shippingAddress: String!
+  shippingPhone: String!
+  userId: Int
+  items: [OrderItem!]!
+}
+
+type ListOrderResponse {
+  orders: [Order!]!
+}
+
+type OrderPageResponse {
+  code: Int!
+  message: String
+  hasNext: Boolean!
+  nextPageToken: String
+  result: [Order]
+}
+
+extend type Query {
+  getOrderByUserId(userId: ID!): OrderPageResponse!
+  getOrders(size: Int, lastId: String): OrderPageResponse!
+}
+
+extend type Mutation {
+  checkOut(input: OrderCheckoutRequest!): CheckoutResponse!
+}

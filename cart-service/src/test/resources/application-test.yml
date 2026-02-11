@@ -1,0 +1,23 @@
+spring:
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.kafka.KafkaAutoConfiguration
+  kafka:
+    listener:
+      auto-startup: false
+grpc:
+  server:
+    port: -1
+
+  client:
+    test:
+      address: in-process:test-grpc
+
+logging:
+  level:
+    # Log các truy vấn của MongoDB
+    org.springframework.data.mongodb.core.MongoTemplate: DEBUG
+    # Log các hoạt động của Kafka (nếu bạn muốn xem producer/consumer)
+    org.springframework.kafka: DEBUG
+    # Log logic nghiệp vụ
+    com.microservice.ecommerce.cart_service: DEBUG

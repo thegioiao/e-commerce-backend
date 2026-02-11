@@ -1,0 +1,44 @@
+
+# Thông tin chi tiết một sản phẩm trong giỏ hàng
+type CartItem {
+  productId: ID!
+  name: String!
+  imageUrl: String!
+  quantity: Int!
+  price: DecimalValue!
+  checked: Boolean!
+}
+
+
+type Cart {
+  id: String!
+  userId: ID!
+  totalQuantity: Int!
+  items: [CartItem!]!
+}
+
+# Đầu vào cho Mutation thêm sản phẩm
+input AddItemRequest {
+  productId: ID!
+  quantity: Int!
+  name: String!
+  imageUrl: String!
+  price: DecimalValueInput!
+  checked: Boolean!
+}
+
+type ApiResponseCart {
+  code: Int!
+  message: String
+  result: Cart
+}
+
+extend type Query {
+  # Lấy giỏ hàng theo userId
+  getCart: ApiResponseCart
+}
+
+extend type Mutation {
+  # Thêm sản phẩm và trả về giỏ hàng mới nhất
+  addItem(input: AddItemRequest!): ApiResponseCart
+}

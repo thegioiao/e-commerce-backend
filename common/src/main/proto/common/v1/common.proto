@@ -1,0 +1,14 @@
+syntax = "proto3";
+
+package common.v1;
+
+option java_multiple_files = true;
+option java_package = "com.microservice.ecommerce.grpc.common.v1";
+
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/empty.proto";
+
+/**
+ * This file is reserved for shared imports and common definitions.
+ * Prefer defining messages in dedicated files.
+ */

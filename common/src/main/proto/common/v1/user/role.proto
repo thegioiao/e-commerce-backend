@@ -1,0 +1,31 @@
+syntax = "proto3";
+
+package role;
+
+option java_multiple_files = true;
+option java_package = "com.microservice.ecommerce.user_service.grpc.role";
+option java_outer_classname = "RoleProto";
+
+
+import "google/protobuf/empty.proto";
+
+message RoleResponse {
+  int64 id = 1;
+  string name = 2;
+  string description = 3;
+}
+
+message CreateRoleRequest {
+  string name = 1;
+  string description = 2;
+}
+
+message RoleList {
+  repeated RoleResponse roles = 1;
+}
+
+
+service RoleService {
+    rpc CreateRole(CreateRoleRequest) returns (RoleResponse);
+    rpc ListRole(google.protobuf.Empty) returns (RoleList);
+}

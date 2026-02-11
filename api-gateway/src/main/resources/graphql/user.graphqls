@@ -1,0 +1,74 @@
+extend type Query {
+  getUser(size: Int, lastId: String, name: String): UserPageResponse
+  getUserById: UserIdResponse
+}
+
+extend type Mutation {
+  # Đăng ký tài khoản mới
+  register(input: RegisterInput): RegisterResponse
+
+  # Cập nhật thông tin user
+  updateUser(id:ID!, input: UpdateUserInput!): UserResponse
+
+  # Thay đổi mật khẩu
+  changePassword(input: ChangePasswordInput!): CommonResponse
+}
+
+
+
+# --- Inputs cho Mutations ---
+
+input RegisterInput {
+  username: String!
+  email: String!
+  password: String!
+  roleName: String
+  fullName: String
+}
+
+input UpdateUserInput {
+  email: String
+  roleName: String
+
+}
+
+input ChangePasswordInput {
+  oldPassword: String!
+  newPassword: String!
+  username: String!
+}
+
+# --- Responses ---
+
+type RegisterResponse {
+  code: Int!
+  message: String
+  result: UserResponse
+}
+ type UserIdResponse {
+  code: Int!
+  message: String
+  result: UserResponse
+ }
+
+type CommonResponse {
+  code: Int!
+  message: String
+}
+
+type UserPageResponse {
+  code: Int!
+  message: String
+  hasNext: Boolean!
+  nextPageToken: String
+  result: [UserResponse]
+}
+
+type UserResponse {
+  id: ID!
+  username: String!
+  email: String
+  roleName: String
+  addresses: [Address]
+  fullName: String
+}

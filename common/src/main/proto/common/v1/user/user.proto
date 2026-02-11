@@ -1,0 +1,103 @@
+syntax = "proto3";
+package user;
+
+option java_multiple_files = true;
+option java_package = "com.microservice.ecommerce.user_service.grpc.user";
+option java_outer_classname = "UserProto";
+
+
+import "google/protobuf/empty.proto";
+/* import role.proto */
+import "common/v1/user/role.proto";
+import "common/v1/pagination.proto";
+import "common/v1/user/address.proto";
+/* =======================
+   MESSAGE
+   ======================= */
+
+message UserResponse {
+  int64 id = 1;
+  string username = 2;
+  string email = 3;
+  role.RoleResponse role = 4;
+  addresses.AddressList addresses = 5;
+  string full_name = 6;
+}
+
+message CreateUserRequest {
+  string username = 1;
+  string email = 2;
+  string password = 3;
+  string role_name = 4; // map với JoinColumn(name="role_name")
+  string full_name = 5;
+}
+
+
+message UserList {
+  repeated UserResponse users = 1;
+}
+
+message ListUserRequest {
+  common.v1.PageRequest page = 1;
+}
+
+message PageUsersReponse{
+  repeated UserResponse users = 1;
+  common.v1.PageResponse pagination = 2;
+}
+
+message UserIdRequest {
+  int64 id = 1;
+}
+
+// request cho đăng nhập
+
+message LoginRequest{
+  string username = 1;
+  string password = 2;
+
+}
+
+message LoginSSGoogle{
+  string email = 1;
+  string full_name = 2;
+}
+
+message TokenRefresh {
+  string access_token = 1;
+  string refresh_token = 2;
+}
+
+message ChangePasswordInput{
+  string oldPass = 1;
+  string newPass = 2;
+  string username = 3;
+}
+
+message UserAuth {
+  int64 id = 1;
+  string email = 2;
+  string full_name = 3;
+  string role_name = 4;
+}
+
+message LoginResponse{
+  string access_token = 1;
+  string refresh_token = 2;
+  UserAuth user = 3;
+}
+/* =======================
+   SERVICE
+   ======================= */
+
+service UserService {
+  rpc CreateUser(CreateUserRequest) returns (UserResponse);
+  rpc GetUserById(UserIdRequest) returns (UserResponse);
+  rpc ListUser(google.protobuf.Empty) returns (UserList);
+  rpc Login(LoginRequest) returns (LoginResponse);
+  rpc ListUserPage(ListUserRequest) returns (PageUsersReponse);
+  rpc RefreshToken(TokenRefresh) returns (LoginResponse);
+  rpc ChangePassword(ChangePasswordInput) returns (UserResponse);
+  rpc LogOut(TokenRefresh) returns (google.protobuf.Empty);
+  rpc LoginUserSSO(LoginSSGoogle) returns (LoginResponse);
+}

@@ -1,0 +1,18 @@
+spring:
+  cache:
+    type: none  # Tắt Redis Cache khi chạy Test
+  data:
+    redis:
+      repositories:
+        enabled: false
+  autoconfigure:
+    exclude: 
+      - org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration
+      - org.springframework.boot.autoconfigure.data.redis.RedisRepositoriesAutoConfiguration
+
+# Cấu hình giả cho Circuit Breaker để không báo lỗi thiếu instance
+resilience4j:
+  circuitbreaker:
+    instances:
+      redisService:
+        slidingWindowSize: 10

@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package common.v1;
+
+option java_multiple_files = true;
+option java_package = "com.microservice.ecommerce.grpc.common.v1";
+
+/**
+ * Represents a precise decimal number.
+ * units: integer part
+ * nanos: fractional part in nanoseconds (scale = 9)
+ */
+
+message DecimalValue {
+    int64 units = 1;
+    int32 nanos = 2;
+}

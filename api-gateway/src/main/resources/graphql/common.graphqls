@@ -1,0 +1,10 @@
+# Kiểu dữ liệu tương ứng với common.v1.DecimalValue trong Proto
+type DecimalValue {
+  units: Float!
+  nanos: Int!
+}
+
+input DecimalValueInput {
+  units: Float!
+  nanos: Int!
+}

@@ -1,0 +1,27 @@
+type Address {
+    id: ID
+    address: String
+    phone: String
+    defaultAddress: Boolean
+}
+
+input AddressInput {
+    address: String
+    phone: String
+    defaultAddress: Boolean
+}
+
+type AddressListResponse {
+    code: Int!
+    message: String
+    result: [Address]
+}
+
+
+extend type Query {
+    getUserAddresses: AddressListResponse
+}
+
+extend type Mutation {
+    createAddress(input: AddressInput!): AddressListResponse
+}

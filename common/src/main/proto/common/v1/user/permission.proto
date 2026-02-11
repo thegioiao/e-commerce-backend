@@ -1,0 +1,50 @@
+syntax = "proto3";
+
+package permission;
+
+option java_multiple_files = true;
+option java_package = "com.microservice.ecommerce.user_service.grpc.permission";
+option java_outer_classname = "PermissionProto";
+
+import "google/protobuf/empty.proto";
+
+/* =======================
+   MESSAGE
+   ======================= */
+
+message CreatePermissionRequest {
+  string code = 1;
+  string description = 2;
+}
+
+message PermissionResponse {
+  int64 id = 1;
+  string code = 2;
+  string description = 3;
+}
+
+message PermissionList {
+  repeated PermissionResponse permissions = 1;
+}
+
+message UserPermissionRequest {
+  int64 userId = 1;
+}
+
+message PermissionCode{
+  string code = 1;
+}
+
+message UserPermissionResponse{
+  repeated PermissionCode permissions = 1;
+}
+
+/* =======================
+   SERVICE
+   ======================= */
+
+service PermissionService {
+  rpc CreatePermission(CreatePermissionRequest) returns (PermissionResponse);
+  rpc ListPermission(google.protobuf.Empty) returns (PermissionList);
+  rpc getPermissionsByUser(UserPermissionRequest) returns (UserPermissionResponse);
+}

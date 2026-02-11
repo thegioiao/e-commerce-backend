@@ -1,0 +1,133 @@
+server:
+  port: 7778
+
+spring:
+  application:
+    name: api-gateway
+  redis:
+    host: localhost
+    port: 6379
+  graphql:
+    graphiql:
+      enabled: true
+    dataloader:
+      enabled: true
+    schema:
+      printer:
+        enabled: true
+  cloud:
+    compatibility-verifier:
+      enabled: false
+    gateway:
+      # ==== Rate limit
+      default-filters:
+        - name: RequestRateLimiter
+          args:
+            redis-rate-limiter.replenishRate: 10
+            redis-rate-limiter.burstCapacity: 20
+            key-resolver: "#{@userKeyResolver}"
+      # Cấu hình Routes
+      routes:
+        - id: user_grpc_route
+          uri: grpc://user-service
+          predicates:
+            - Path=/users/**
+            - Path=/roles/**
+        - id: auth-login
+          uri: grpc://user-service
+          predicates:
+            - Path=/auth/login
+          filters:
+            - name: RequestRateLimiter
+              args:
+                redis-rate-limiter.replenishRate: 3
+                redis-rate-limiter.burstCapacity: 5
+                key-resolver: "#{@ipKeyResolver}"
+        - id: auth-refresh
+          uri: grpc://user-service
+          predicates:
+            - Path=/auth/refresh
+          filters:
+            - name: RequestRateLimiter
+              args:
+                redis-rate-limiter.replenishRate: 3
+                redis-rate-limiter.burstCapacity: 5
+                key-resolver: "#{@ipKeyResolver}"
+
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: ${CLIENT_ID}
+            client-secret: ${CLIENT_SECRET}
+            scope:
+              - profile
+              - email
+              - openid
+
+grpc:
+  server:
+    port: 0
+  client:
+    user-service:
+      address: static://${USER_SERVICE_HOST:localhost}:9090
+      negotiationType: plaintext
+    product-service:
+      address: 'static://${PRODUCT_SERVICE_HOST:localhost}:9091'
+      negotiationType: plaintext
+    cart-service:
+      address: 'static://${CART_SERVICE_HOST:localhost}:9093'
+      negotiationType: plaintext
+    order-service:
+      address: 'static://${ORDER_SERVICE_HOST:localhost}:9094'
+      negotiationType: plaintext
+    inventory-service:
+      address: 'static://${INVENTORY_SERVICE_HOST:localhost}:9095'
+      negotiationType: plaintext
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+    path: /docs
+
+JWT:
+  SECRET: ${JWT_SECRET}
+  VALID: 30 # minutes
+  REFRESH_TOKEN: 7 # days
+
+internal:
+  secrets:
+    - ${SECRET_1}
+    - ${SECRET_2}
+  active-secret-index: 1
+  permit-all-urls:
+    - "/users/login"
+    - "/users/create"
+    - "/products/**"
+    - "/auth/refresh"
+
+
+management:
+  tracing:
+    sampling:
+      probability: 1.0 # Lấy mẫu 100% (trong dev)
+  otlp:
+    tracing:
+      endpoint: http://localhost:4317 # Nơi gửi trace tới (Jaeger/Collector)
+      transport: grpc
+
+cookie:
+  REFRESH_TOKEN: 7 # days
+  VALID: 30 # minutes
+  secure: false
+
+frontend:
+  url: http://localhost:5173
+
+logging:
+  level:
+    org.springframework.graphql: DEBUG
+    org.springframework.beans: DEBUG

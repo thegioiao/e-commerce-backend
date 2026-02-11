@@ -1,0 +1,39 @@
+syntax = "proto3";
+
+package addresses;
+
+option java_multiple_files = true;
+option java_package = "com.microservice.ecommerce.user_service.grpc.addresses";
+option java_outer_classname = "AddressProto";
+
+
+
+import "google/protobuf/empty.proto";
+
+message AddressRequest{
+    string address = 1;
+    string phone = 2;
+    bool defaultAddress = 3;
+    int64 userId = 4;
+}
+
+message AddressResponse{
+    int64 id = 1;
+    string address = 2;
+    string phone = 3;
+    bool default_address = 4;
+}
+
+message UserIdRequest{
+    int64 user_id = 1;
+}
+
+message AddressList {
+    repeated AddressResponse addresses = 1;
+}
+
+service AddressService {
+    rpc CreateAddress(AddressRequest) returns (AddressResponse);
+    rpc ListAddress(google.protobuf.Empty) returns (AddressList);
+    rpc ListAddressByUserId(UserIdRequest) returns (AddressList);
+}

@@ -1,0 +1,36 @@
+syntax = "proto3";
+
+package category;
+
+import "google/protobuf/empty.proto";
+
+option java_multiple_files = true;
+option java_package = "com.microservice.ecommerce.common.grpc.v1.product";
+
+message CategoryId {
+    int64 id = 1;
+}
+
+message CreateCategoryProto {
+    string name = 1;
+    string description = 2;
+}
+
+message CategoryResponseProto {
+    int64 id = 1;
+    string name = 2;
+    string slug = 3;
+    string description = 4;
+    bool is_active = 5; // Nên dùng snake_case cho proto
+}
+
+message CategoryListProto {
+    repeated CategoryResponseProto categories = 1;
+}
+
+service CategoryService {
+    rpc CreateCategory(CreateCategoryProto) returns (CategoryResponseProto);
+    rpc GetAll(google.protobuf.Empty) returns (CategoryListProto);
+    rpc Delete(CategoryId) returns (google.protobuf.Empty);
+
+}

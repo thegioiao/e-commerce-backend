@@ -1,0 +1,8 @@
+# .dockerignore
+.git
+.gradle
+.idea
+build/
+*/build/
+bin/
+*/bin/

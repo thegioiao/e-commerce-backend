@@ -1,0 +1,133 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '3.4.12' apply false
+    id 'io.spring.dependency-management' version '1.1.7' apply false
+    id "org.sonarqube" version "5.1.0.4882" apply true
+    id "com.diffplug.spotless" version "6.25.0" apply false
+}
+
+sonarqube {
+    properties {
+        property "sonar.projectKey", "thegioiao_grpc_ecommerce_service"
+        property "sonar.organization", "thegioiao"
+        property "sonar.host.url", "https://sonarcloud.io"
+        property "sonar.exclusions", "**/build/generated/**/*"
+    }
+}
+
+
+tasks.register('installGitHooks', Copy) {
+    def scriptFile = rootProject.file('scripts/pre-commit')
+    if (scriptFile.exists()) {
+        from scriptFile
+        into rootProject.file('.git/hooks')
+        fileMode 0775
+    }
+}
+
+
+// Cấu hình chung cho tất cả các module con (api-gateway, user-service,...)
+subprojects {
+    apply plugin: 'java'
+    apply plugin: 'java-library'
+    apply plugin: 'org.springframework.boot'
+    apply plugin: 'io.spring.dependency-management'
+    apply plugin: 'jacoco'
+    apply plugin: 'com.diffplug.spotless'
+    java {
+        sourceCompatibility = JavaVersion.VERSION_21
+    }
+
+    tasks.withType(JavaCompile) {
+        dependsOn rootProject.installGitHooks
+    }
+
+    ext {
+        set('springCloudVersion', "2024.0.2")
+        grpcVersion = '1.64.0'
+        protobufVersion = '3.25.3'
+
+    }
+
+    dependencies {
+
+        // MapStruct & Lombok
+        compileOnly 'org.projectlombok:lombok'
+        annotationProcessor 'org.projectlombok:lombok'
+        implementation 'org.mapstruct:mapstruct:1.5.5.Final'
+        annotationProcessor 'org.mapstruct:mapstruct-processor:1.5.5.Final'
+        annotationProcessor 'org.projectlombok:lombok-mapstruct-binding:0.2.0'
+
+        testCompileOnly 'org.projectlombok:lombok'
+        testAnnotationProcessor 'org.projectlombok:lombok'
+
+        // --- TESTCONTAINERS ---
+        testImplementation platform('org.testcontainers:testcontainers-bom:1.19.0')
+        testImplementation 'org.testcontainers:junit-jupiter'
+        testImplementation 'org.springframework.boot:spring-boot-testcontainers'
+
+        // --- SPRING TEST ---
+        testImplementation 'org.springframework.boot:spring-boot-starter-test'
+        testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+
+        testImplementation "io.grpc:grpc-netty-shaded:${grpcVersion}"
+        testImplementation "io.grpc:grpc-protobuf:${grpcVersion}"
+        testImplementation "io.grpc:grpc-stub:${grpcVersion}"
+    }
+
+    test {
+        useJUnitPlatform()
+        finalizedBy jacocoTestReport
+    }
+
+    jacocoTestReport {
+        dependsOn test
+        afterEvaluate {
+		classDirectories.setFrom(
+			files(classDirectories.files.collect {
+				fileTree(dir: it, exclude: [
+					'**/*Proto*',
+					'**/*Request*',
+					'**/*Response*',
+					'**/*Builder*',
+					'**/*MapperImpl*',
+					'**/generated/**',
+					'**/dto/**',
+					'**/config/**',
+					'**/model/**',
+					'**/repository/**',
+					'**/mapper/**'
+				])
+			})
+		)
+	}
+        reports {
+            xml.required = true
+        }
+    }
+
+    jacocoTestCoverageVerification {
+        dependsOn test
+
+        violationRules {
+            rule {
+                limit {
+                    minimum = 0.0
+                }
+            }
+        }
+    }
+
+    spotless {
+        java {
+            target 'src/*/java/**/*.java'
+            palantirJavaFormat()
+            indentWithTabs(2)
+            removeUnusedImports()
+            trimTrailingWhitespace()
+            endWithNewline()
+            //  Cho phép bật/tắt format thủ công trong code bằng comment
+            toggleOffOn()
+        }
+    }
+}

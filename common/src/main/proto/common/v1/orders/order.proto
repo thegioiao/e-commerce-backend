@@ -1,0 +1,139 @@
+syntax = "proto3";
+
+
+package common.v1;
+
+option java_multiple_files = true;
+option java_package = "com.microservice.ecommerce.common.grpc.v1.order";
+option java_outer_classname = "OrderProto";
+
+import "google/protobuf/empty.proto";
+import "google/protobuf/timestamp.proto";
+import "common/v1/order_status.proto";
+import "common/v1/decimal.proto";
+import "common/v1/pagination.proto";
+
+message OrderItem {
+    int64 product_id = 1; //Product ID
+    string product_name = 2; //Product name
+    string image_url = 3;
+    int32 quantity = 4;
+    common.v1.DecimalValue unit_price = 5;
+}
+
+message CreateOrdeRequest {
+    int64 user_id = 1; // User ID
+    string shipping_address = 2; // Shipping address
+    string shipping_phone = 3; // Shipping phone number
+    string transaction_id = 4;
+    repeated OrderItem items = 5; // List of order items
+    string payment_method = 6;
+}
+
+/*
+ * Order item response
+ * Thông tin sản phẩm trong đơn hàng
+ */
+
+message OrderItemResponse {
+    int64 id = 1;
+    int64 product_id = 2;
+    string product_name = 3;
+    string image_url = 4;
+    int32 quantity = 5;
+    common.v1.DecimalValue unit_price = 6;
+}
+
+message OrderItemReturnRequest{
+    int64 id = 1;
+    int32 quantity = 2;
+    string reason = 3;
+}
+
+message OrderResponse{
+    int64 id = 1;
+    string shipping_address = 2;
+    string shipping_phone = 3;
+    int64 user_id = 4;
+    common.v1.OrderStatusProto status = 5;
+    google.protobuf.Timestamp order_date = 6;
+    repeated OrderItemResponse items = 7;
+    string transaction_id = 8;
+}
+
+message Order{
+    int64 id = 1;
+    string shipping_address = 2;
+    string shipping_phone = 3;
+    int64 user_id = 4;
+    common.v1.OrderStatusProto status = 5;
+    google.protobuf.Timestamp order_date = 6;
+    repeated OrderItemResponse items = 7;
+    string transaction_id = 8;
+}
+
+
+message ListOrderRequest{
+    common.v1.PageRequest pagination = 1;
+    optional int64 user_id = 2;
+}
+
+
+message ListOrderResponse{
+    repeated Order orders = 1;
+    common.v1.PageResponse pagination = 2;
+}
+
+
+message OrderQueryRequest{
+    int64 user_id = 1;
+    optional common.v1.OrderStatusProto order_status = 2;
+}
+
+message OrderIdRequest{
+    int64 order_id = 1;
+    int64 user_id = 2;
+}
+
+/*
+ * Generic order operation response
+ * Response chung cho các thao tác với đơn hàng
+ */
+message OrderOperationResponse {
+    int64 order_id = 1;              // Order ID
+    string message = 2;               // Operation message
+    common.v1.OrderStatusProto status = 3;
+}
+
+
+message UpdateOrderStatusRequest{
+    int64 order_id = 1;
+    int64 user_id = 2;
+    common.v1.OrderStatusProto new_order_status = 3;
+    string reason = 4;
+}
+
+service OrderService{
+    rpc CreateOrderItem(CreateOrdeRequest)
+        returns (OrderOperationResponse);
+    // List all orders
+    rpc ListOrders(ListOrderRequest)
+        returns (ListOrderResponse);
+    // Get orders by user & status
+    rpc GetOrders(OrderQueryRequest)
+        returns (ListOrderResponse);
+    // Cancel order
+    rpc CancelOrder(UpdateOrderStatusRequest)
+        returns (OrderOperationResponse);
+
+    // Return order
+    rpc ReturnOrder(UpdateOrderStatusRequest)
+        returns (OrderOperationResponse);
+
+    // Delete order (hard delete – admin only)
+    rpc DeleteOrder(OrderIdRequest)
+        returns (google.protobuf.Empty);
+
+    // return item
+    rpc ReturnItem(OrderItemReturnRequest) returns(google.protobuf.Empty);
+}

@@ -1,0 +1,33 @@
+syntax = "proto3";
+
+package validate;
+
+option java_package = "com.microservice.ecommerce.pgv.validate";
+option java_multiple_files = true;
+
+import "google/protobuf/descriptor.proto";
+
+// Định nghĩa các loại Validation cho các kiểu dữ liệu khác nhau
+message StringRules {
+  optional int64 min_len = 1;
+  optional int64 max_len = 2;
+  optional string pattern = 3; // Regex
+  optional bool email = 4;     // Check định dạng email
+}
+
+message Int64Rules {
+  optional int64 gt = 1;  // Greater than >
+  optional int64 gte = 2; // Greater than or equal >=
+  optional int64 lt = 3;  // Less than <
+}
+
+message MessageRules {
+  optional bool required = 1; // Bắt buộc phải có (không null)
+}
+
+// Mở rộng Protobuf để cho phép gắn tag vào field
+extend google.protobuf.FieldOptions {
+  StringRules string = 1001;
+  Int64Rules ints = 1002;
+  MessageRules rules = 1003;
+}

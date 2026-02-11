@@ -1,0 +1,55 @@
+grpc:
+  server:
+    port: 9096   # cổng gRPC
+
+spring:
+  application:
+    name: payment-service
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/payment_service
+    username: postgres
+    password: postgres_pass
+    driver-class-name: org.postgresql.Driver
+    tomcat:
+      max-wait: 10000
+      max-activate: 50
+      test-on-borrow: true
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        default_batch_fetch_size: 30
+        order_inserts: true
+        order_updates: true
+        jdbc.batch_size: 50
+        default_schema: payment_service
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      acks: all
+      retries: 5
+      properties:
+        enable.idempotence: true
+        spring.json.add.type.headers: false
+
+    consumer:
+      group-id: inventory-saga-group
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      enable-auto-commit: false
+      properties:
+        spring.json.trusted.packages: "*"
+        spring.json.value.default.type:  com.microservice.ecommerce.common.events.OrderEvent
+        spring.json.use.type.headers: false
+
+    listener:
+      ack-mode: manual_immediate
+      missing-topics-fatal: false

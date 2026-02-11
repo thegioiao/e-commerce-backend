@@ -1,0 +1,38 @@
+package com.microservice.ecommerce.api_gateway.config;
+
+import java.util.List;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.reactive.CorsWebFilter;
+import org.springframework.web.cors.reactive.UrlBasedCorsConfigurationSource;
+
+@Configuration
+public class CorsConfig {
+
+		String[] urlsCors = {
+				"http://localhost:5173",
+				"http://127.0.0.1:5173",
+				"http://localhost:7070",
+				"http://localhost:8080",
+				"http://localhost:3000"
+		};
+
+		@Bean
+		public CorsWebFilter corsWebFilter() {
+				CorsConfiguration corsConfig = new CorsConfiguration();
+				corsConfig.setAllowedOrigins(List.of(urlsCors));
+				corsConfig.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+
+				corsConfig.setAllowedHeaders(List.of("Authorization", "Content-Type", "X-Requested-With", "Accept", "Origin"));
+
+				corsConfig.setAllowCredentials(true);
+				corsConfig.setMaxAge(3600L);
+				corsConfig.setExposedHeaders(List.of("Set-Cookie"));
+
+				UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+				source.registerCorsConfiguration("/**", corsConfig);
+
+				return new CorsWebFilter(source);
+		}
+}

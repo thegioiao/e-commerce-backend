@@ -1,0 +1,45 @@
+# server:
+#   address: 0.0.0.0
+#   port: 8084
+
+grpc:
+  server:
+    port: 9093   # cổng gRPC
+
+spring:
+  application:
+    name: cart-service
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration
+      - org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaAutoConfiguration
+
+  data:
+    mongodb:
+      uri: mongodb://adminuser:Hlg123@localhost:27017/cartsDb?authSource=admin
+
+  kafka:
+    bootstrap-servers: ${SPRING_KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      acks: all
+      retries: 3 # Tăng số lần thử lại nếu broker sập tạm thời
+      properties:
+        enable.idempotence: true
+        spring.json.add.type.headers: false # Không gửi kèm package name của class
+
+    consumer:
+      group-id: order-service-group
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      enable-auto-commit: false # Quan trọng: Để code tự quyết định khi nào xong (ack)
+      properties:
+        spring.json.trusted.packages: "*"
+        # Cấu hình class mà Consumer sẽ nhận (Phải khớp với Event từ Inventory gửi về)
+        spring.json.value.default.type: com.microservice.ecommerce.cart_service.event.OrderCreated
+        spring.json.use.type.headers: false
+
+    listener:
+      ack-mode: manual_immediate # Xác nhận tin nhắn ngay khi code gọi ack.acknowledge()
+      missing-topics-fatal: false # Không dừng app nếu topic chưa tồn tại lúc khởi động

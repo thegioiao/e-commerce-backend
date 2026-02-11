@@ -1,0 +1,17 @@
+extend type Query{
+    getAll: RoleListResponse
+}
+
+type RoleListResponse{
+    result: [RoleResponse]
+    code: Int!           # Mã trạng thái nên là bắt buộc
+    message: String
+    hasNext: Boolean!    # Trạng thái phân trang nên luôn có (true/false)
+    nextPageToken: String
+}
+
+type RoleResponse{
+    id: ID
+    name: String
+    description: String
+}

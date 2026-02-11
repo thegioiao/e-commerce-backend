@@ -1,0 +1,60 @@
+syntax = "proto3";
+
+package common.v1.product_variant;
+
+option java_package = "com.microservice.ecommerce.common.grpc.productvariant";
+option java_multiple_files = true;
+option java_outer_classname = "ProductVariantProto";
+
+import "google/protobuf/empty.proto";
+import "common/v1/decimal.proto";
+import "common/v1/products/product.proto";
+/**
+ * Core ProductVariant
+ */
+message ProductVariant {
+  int64 id = 1;
+  string sku = 2;
+  common.v1.DecimalValue price = 3;
+  int64 product_id = 4;
+}
+
+/**
+ * Create
+ */
+message CreateProductVariantRequest {
+  string sku = 1;
+  common.v1.DecimalValue price = 2;
+  int64 product_id = 3;
+}
+
+message CreateProductVariantResponse {
+  ProductVariant variant = 1;
+}
+
+/**
+ * Get by id
+ */
+message ProductVariantIdRequest {
+  int64 id = 1;
+}
+
+
+message ProductVariantList {
+  repeated ProductVariant variant = 1;
+}
+
+message GetVariantsByProductIdsRequest {
+  repeated int64 product_ids = 1;
+}
+
+service ProductVariantService{
+  rpc CreateProductVariant(CreateProductVariantRequest) returns (ProductVariant);
+  rpc GetProductVariantById(ProductVariantIdRequest) returns (ProductVariant);
+  rpc ListAllProductVariant(google.protobuf.Empty) returns (ProductVariantList);
+  rpc GetListProductVariantByProductId(common.v1.product.ProductId) returns (ProductVariantList);
+
+  // Batch – for DataLoader
+  rpc GetVariantsByProductIds (GetVariantsByProductIdsRequest)
+      returns (ProductVariantList);
+}

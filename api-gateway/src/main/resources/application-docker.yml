@@ -1,0 +1,95 @@
+server:
+  port: 7778
+
+spring:
+  application:
+    name: api-gateway
+  graphql:
+    graphiql:
+      enabled: true
+    schema:
+      printer:
+        enabled: true
+  cloud:
+    compatibility-verifier:
+      enabled: false
+    gateway:
+      # Cấu hình Routes
+      routes:
+        - id: user_grpc_route
+          uri: grpc://user-service
+          predicates:
+            - Path=/users/**
+            - Path=/roles/**
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: ${GOOGLE_CLIENT_ID}
+            client-secret: ${GOOGLE_CLIENT_SECRET}
+            scope:
+              - profile
+              - email
+              - openid
+
+grpc:
+  server:
+    port: 0
+  client:
+    user-service:
+      address: static://user-service:9090
+      negotiationType: plaintext
+    product-service:
+      address: 'static://product-service:9091'
+      negotiationType: plaintext
+    cart-service:
+      address: 'static://cart-service:9093'
+      negotiationType: plaintext
+    order-service:
+      address: 'static://order-service:9094'
+      negotiationType: plaintext
+    inventory-service:
+      address: 'static://inventory-service:9095'
+      negotiationType: plaintext
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+    path: /docs
+
+JWT:
+  SECRET: eyJzdWIiOiJxcGh1YyIsImV4cCI6MTc2MDUyOTA3NiwiaWF0IjoxNzYwNTI1NDc2
+  VALID: 3600
+  REFRESH_TOKEN: 129600
+
+internal:
+  secrets:
+    - eyJzdWIiOiJxcGh1YyIsImV4cCI6MTc2MDUyOTA3NiwiaWF0IjoxNzYwNTI1NDc2
+    - eyJzdWIiOiJxcGh1YyIsImV4cCI6MTc2MDUyOTA3NiwiaWF0IjoxNzYwNTI4NDk2
+  active-secret-index: 1
+  permit-all-urls:
+    - "/users/login"
+    - "/users/create"
+    - "/products/**"
+    - "/auth/refresh"
+
+
+management:
+  tracing:
+    sampling:
+      probability: 1.0 # Lấy mẫu 100% (trong dev)
+      enabled: false
+  otlp:
+    tracing:
+      endpoint: http://jaeger:4317 # Nơi gửi trace tới (Jaeger/Collector)
+      transport: grpc
+
+cookie:
+  REFRESH_TOKEN: 7 # days
+  secure: false
+
+frontend:
+  url: http://localhost:5173

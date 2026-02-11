@@ -1,0 +1,55 @@
+grpc:
+  server:
+    port: 9094   # cổng gRPC
+
+spring:
+  application:
+    name: order_service
+  datasource:
+    url: jdbc:postgresql://postgres:5432/order_service
+    username: admin
+    password: admin_pass
+    driver-class-name: org.postgresql.Driver
+    tomcat:
+      max-wait: 10000
+      max-activate: 50
+      test-on-borrow: true
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        default_batch_fetch_size: 30
+        order_inserts: true
+        order_updates: true
+        jdbc.batch_size: 50
+        default_schema: order_service
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+  kafka:
+    bootstrap-servers: ${SPRING_KAFKA_BOOTSTRAP_SERVERS:kafka:29092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      acks: all
+      retries: 3
+      properties:
+        enable.idempotence: true
+        spring.json.add.type.headers: false
+
+    consumer:
+      group-id: order-service-group
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      enable-auto-commit: false
+      properties:
+        spring.json.trusted.packages: "*"
+
+        spring.json.value.default.type: com.microservice.ecommerce.common.events.OrderEvent
+        spring.json.use.type.headers: false
+
+    listener:
+      ack-mode: manual_immediate
+      missing-topics-fatal: false

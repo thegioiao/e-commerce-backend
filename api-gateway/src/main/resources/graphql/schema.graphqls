@@ -1,0 +1,8 @@
+# Định nghĩa gốc, có thể để trống hoặc chứa các Query chung
+type Query {
+    ping: String
+}
+
+type Mutation {
+    empty: String
+}

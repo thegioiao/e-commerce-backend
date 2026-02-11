@@ -1,0 +1,25 @@
+syntax = "proto3";
+
+package common.v1;
+
+option java_multiple_files = true;
+option java_package = "com.microservice.ecommerce.grpc.common.v1";
+
+enum OrderStatusProto {
+  ORDER_STATUS_UNKNOWN = 0;
+  PENDING = 1;
+  CONFIRMED = 2;
+  SHIPPING = 3;
+  COMPLETED = 4;
+  CANCELLED = 5;
+  RETURNED = 6;
+  RETURN_REQUESTED = 7;
+  INVENTORY_RESERVED = 8;
+  PAYMENT_PENDING = 9;
+  PAID = 10;
+  CREATED = 11;
+  STOCK_RESERVED = 12;
+  FAILED = 13;
+  SHIPPED = 14;
+  DELIVERED = 15;
+}

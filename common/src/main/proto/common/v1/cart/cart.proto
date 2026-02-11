@@ -1,0 +1,53 @@
+syntax = "proto3";
+
+
+package cart;
+
+option java_multiple_files = true;
+option java_package = "com.microservice.ecommerce.common.grpc.v1.carts";
+option java_outer_classname = "CartProto";
+
+
+import "common/v1/decimal.proto";
+
+message GetCartRequest{
+    int64 userId = 1;
+}
+
+
+message AddItemRequest{
+    int64 userId = 1;
+    int64 productId = 2;
+    int32 quantity = 3;
+    string name = 4;
+    string imageUrl = 5;
+    common.v1.DecimalValue price = 6;
+    bool checked = 7;
+}
+
+message CartItemResponse{
+    bool checked = 1;
+    int64 productId = 2;
+    int32 quantity = 3;
+    string name = 4;
+    string imageUrl = 5;
+    common.v1.DecimalValue price = 6;
+}
+
+message CartResponse{
+    string id = 1;
+    int64 userId = 2;
+    int32 totalQuantity = 3;
+    repeated CartItemResponse items = 4;
+}
+
+message ItemProductIdRequest{
+    int64 product_id = 1;
+    int64 user_id = 2;
+}
+
+service CartService {
+    rpc GetCart(GetCartRequest) returns (CartResponse);
+    rpc AddItem(AddItemRequest) returns (CartResponse);
+    rpc RemoveItemFromCart(ItemProductIdRequest) returns (CartResponse);
+}

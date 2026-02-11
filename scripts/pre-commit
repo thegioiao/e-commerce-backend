@@ -1,0 +1,11 @@
+#!/bin/sh
+
+echo "Đang tự động format code bằng Spotless..."
+
+# Chạy lệnh spotlessApply trước khi commit
+./gradlew spotlessApply
+
+# Sau khi format xong, add lại các file đã bị thay đổi vào staging area
+git add .
+
+echo "Format hoàn tất! Tiếp tục quá trình commit."

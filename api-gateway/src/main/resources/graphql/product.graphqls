@@ -1,0 +1,61 @@
+type Category {
+    id: ID!
+    name: String!
+    slug: String!
+}
+
+type Product {
+    id: ID!
+    name: String!
+    description: String
+    price: Float!
+    quantity: Int!
+    slug: String!
+    imageUrl: String
+    categoryName: String
+    images: [ProductImage]
+    variants: [ProductVariant]
+}
+
+type ProductImage {
+  id: ID!
+  imageUrl: String
+  isMain: Boolean
+}
+
+type ProductVariant {
+  id: ID!
+  sku: String
+  price: Float
+  color: String
+}
+
+type ApiPageResponse {
+  code: Int!
+  message: String
+  hasNext: Boolean!    # Trạng thái phân trang nên luôn có (true/false)
+  nextPageToken: String
+  result: [Product] # Danh sách kết quả (có thể rỗng nếu không tìm thấy)
+}
+
+type ProductDetailResponse {
+  code: Int!
+  message: String
+  result: Product
+}
+
+input ProductSearchInput {
+  productName: String
+  categoryName: String
+  minPrice: Float
+  maxPrice: Float
+
+  pageSize: Int!
+  pageToken: String
+}
+
+
+extend type Query {
+  getProducts(size: Int, lastId: String, name: String): ApiPageResponse
+  getProductInfo(id: ID!): ProductDetailResponse
+}

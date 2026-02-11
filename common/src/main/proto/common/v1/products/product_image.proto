@@ -1,0 +1,68 @@
+syntax = "proto3";
+
+package common.v1.product;
+
+import "google/protobuf/empty.proto";
+
+// Java options
+option java_multiple_files = true;
+option java_package = "com.microservice.ecommerce.common.grpc.v1.product";
+option java_outer_classname = "ProductImageGrpc";
+
+// =======================
+// Service
+// =======================
+service ProductImageService {
+
+  rpc CreateProductImage (CreateProductImageRequest)
+      returns (ProductImage);
+
+  // Get images of ONE product
+  rpc GetProductImagesByProductId (GetProductImagesByProductIdRequest)
+      returns (ProductImageList);
+
+  rpc ListAllProductImages (google.protobuf.Empty)
+      returns (ProductImageList);
+
+  // Batch – for DataLoader
+  rpc GetImagesByProductIds (GetImagesByProductIdsRequest)
+      returns (ProductImageList);
+
+  rpc DeleteProductImage (DeleteProductImageRequest)
+      returns (google.protobuf.Empty);
+}
+
+// =======================
+// Requests
+// =======================
+message CreateProductImageRequest {
+  int64 product_id = 1;
+  string image_url = 2;
+  int32 sort_order = 3;
+}
+
+message GetProductImagesByProductIdRequest {
+  int64 product_id = 1;
+}
+
+message GetImagesByProductIdsRequest {
+  repeated int64 product_ids = 1;
+}
+
+message DeleteProductImageRequest {
+  int64 id = 1;
+}
+
+// =======================
+// Responses / Models
+// =======================
+message ProductImage {
+  int64 id = 1;
+  int64 product_id = 2;
+  string image_url = 3;
+  int32 sort_order = 4;
+}
+
+message ProductImageList {
+  repeated ProductImage items = 1;
+}

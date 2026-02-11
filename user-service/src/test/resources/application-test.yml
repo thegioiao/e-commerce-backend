@@ -1,0 +1,29 @@
+spring:
+  application:
+    name: user-service-test
+
+  # XÓA PHẦN DATASOURCE (url, username, password, driver)
+  # @ServiceConnection trong code Java sẽ tự điền thông tin này.
+
+  jpa:
+    database-platform: org.hibernate.dialect.MySQL8Dialect
+    hibernate:
+      ddl-auto: create-drop # Hibernate tự tạo bảng, không cần init.sql
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+  data:
+    redis:
+      repositories:
+        enabled: false
+
+grpc:
+  server:
+    port: -1 # In-process
+
+jwt:
+  secret:  ${JWT_SECRET}
+  access-token-expiration: 3600
+  refresh-token-expiration: 86400
